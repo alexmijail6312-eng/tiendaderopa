@@ -1,0 +1,77 @@
+/* ── Módulo 4: Inventario ── */
+
+/* Barra de filtros */
+.filtros-bar {
+  background: #fff;
+  border: 1px solid #e5e7eb;
+  padding: 1rem 1.25rem;
+  margin-bottom: 1rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: center;
+}
+
+/* Edición de stock inline */
+.stock-inline {
+  width: 64px;
+  padding: 0.2rem 0.4rem;
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-align: center;
+  border: 1px solid #dee2e6;
+  border-radius: 0 !important;
+  font-family: 'Montserrat', sans-serif;
+  background: transparent;
+}
+.stock-inline:focus {
+  border-color: #002D62;
+  outline: none;
+  box-shadow: 0 0 0 2px rgba(0,45,98,0.1);
+  background: #f0f4ff;
+}
+
+/* Fila agotada */
+.fila-agotado { background: #fef2f2 !important; }
+.fila-poco    { background: #fffbeb !important; }
+
+/* Modal preview de badge en tiempo real */
+#modal-badge-preview {
+  display: inline-block;
+  font-size: 0.65rem;
+  padding: 0.2em 0.5em;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+/* Paginación */
+.paginacion-info {
+  font-size: 0.72rem;
+  color: #6c757d;
+}
+
+/* Tabla responsive en móvil */
+@media (max-width: 767px) {
+  .table-emi thead { display: none; }
+  .table-emi tbody tr {
+    display: block;
+    border: 1px solid #e5e7eb;
+    margin-bottom: 0.75rem;
+    padding: 0.75rem;
+  }
+  .table-emi tbody td {
+    display: flex;
+    justify-content: space-between;
+    padding: 0.2rem 0;
+    border: none;
+  }
+  .table-emi tbody td::before {
+    content: attr(data-label);
+    font-size: 0.65rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    color: #6c757d;
+    min-width: 100px;
+  }
+}

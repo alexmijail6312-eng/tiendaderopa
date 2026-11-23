@@ -1,0 +1,162 @@
+/* ── Módulo 3: Administración / Login / Panel ── */
+
+/* ── LOGIN ── */
+.login-page {
+  min-height: 100vh;
+  background-color: #002D62;
+  background-image: url('/tienda-emi/shared/img/hero/asistencia.jpg');
+  background-size: cover;
+  background-position: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+}
+.login-overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 45, 98, 0.82);
+}
+.login-card {
+  position: relative;
+  z-index: 10;
+  background: #fff;
+  width: 100%;
+  max-width: 400px;
+  padding: 2.5rem;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+}
+.login-title-divider {
+  height: 3px;
+  width: 60px;
+  background: #FFC72C;
+  margin: 0.5rem 0 1.5rem;
+}
+.login-input-group {
+  position: relative;
+  border-bottom: 2px solid #dee2e6;
+  margin-bottom: 1.5rem;
+}
+.login-input-group input {
+  border: none;
+  border-radius: 0 !important;
+  padding: 0.5rem 2.5rem 0.5rem 1.75rem;
+  font-size: 0.875rem;
+  background: transparent;
+  width: 100%;
+  outline: none;
+  font-family: 'Montserrat', sans-serif;
+}
+.login-input-group input:focus {
+  border-bottom-color: #002D62;
+  box-shadow: none;
+}
+.login-input-group .input-icon {
+  position: absolute;
+  left: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #6c757d;
+  font-size: 0.9rem;
+}
+.login-input-group .toggle-pass {
+  position: absolute;
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: #6c757d;
+  font-size: 0.9rem;
+  padding: 0;
+}
+.login-input-group:focus-within {
+  border-bottom-color: #002D62;
+}
+.login-error {
+  background: #fef2f2;
+  border-left: 3px solid #dc3545;
+  padding: 0.6rem 0.875rem;
+  font-size: 0.75rem;
+  color: #dc2626;
+  margin-bottom: 1rem;
+}
+
+/* ── BARRA ADMIN ── */
+.admin-topbar {
+  background: #002D62;
+  padding: 0;
+}
+.admin-topbar .nav-link {
+  color: rgba(255,255,255,0.7);
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  padding: 0.875rem 1.25rem;
+  border-bottom: 3px solid transparent;
+  transition: all 0.15s;
+}
+.admin-topbar .nav-link:hover,
+.admin-topbar .nav-link.active {
+  color: #FFC72C;
+  border-bottom-color: #FFC72C;
+  background: rgba(255,255,255,0.05);
+}
+
+/* ── KPI Cards ── */
+.kpi-card {
+  background: #fff;
+  border: 1px solid #e5e7eb;
+  padding: 1.5rem;
+  position: relative;
+  overflow: hidden;
+}
+.kpi-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 4px;
+  height: 100%;
+}
+.kpi-card.kpi-ventas::before   { background: #002D62; }
+.kpi-card.kpi-pedidos::before  { background: #FFC72C; }
+.kpi-card.kpi-clientes::before { background: #16a34a; }
+.kpi-card.kpi-alertas::before  { background: #dc3545; }
+
+.kpi-label {
+  font-size: 0.65rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: #6c757d;
+  margin-bottom: 0.25rem;
+}
+.kpi-valor {
+  font-size: 2rem;
+  font-weight: 900;
+  color: #002D62;
+  line-height: 1;
+}
+.kpi-sub {
+  font-size: 0.68rem;
+  color: #6c757d;
+  margin-top: 0.25rem;
+}
+.kpi-icon {
+  position: absolute;
+  right: 1rem;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 2.5rem;
+  opacity: 0.08;
+  color: #002D62;
+}
+
+/* ── Panel general ── */
+.panel-page {
+  background: #f5f5f5;
+  min-height: 100vh;
+}

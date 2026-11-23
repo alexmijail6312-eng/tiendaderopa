@@ -1,0 +1,119 @@
+/* ── Módulo 1: Catálogo / Tienda ── */
+
+/* Tabs de categoría */
+.tab-cat .nav-link {
+  padding: 0.6rem 1.5rem;
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: #555;
+  border: none;
+  border-bottom: 3px solid transparent;
+  background: none;
+}
+.tab-cat .nav-link.active {
+  color: #002D62;
+  border-bottom: 3px solid #002D62;
+}
+.tab-cat .nav-link:hover:not(.active) {
+  border-bottom-color: #FFC72C;
+  color: #002D62;
+}
+
+/* Card de producto grande (uniformes) */
+.product-card-lg {
+  border: 1px solid #e5e7eb;
+}
+.product-card-lg .card-img-top {
+  height: 280px;
+  object-fit: cover;
+}
+@media (max-width: 767px) {
+  .product-card-lg .card-img-top { height: 200px; }
+}
+
+/* Card de insignia / parche (cuadrada pequeña) */
+.product-card-sm {
+  border: 1px solid #e5e7eb;
+}
+.product-card-sm .card-img-top {
+  height: 130px;
+  object-fit: contain;
+  padding: 1rem;
+  background: #f8f9fa;
+}
+
+/* Card horizontal (insumos) */
+.product-card-h {
+  border: 1px solid #e5e7eb;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+}
+.product-card-h img {
+  width: 100px;
+  height: 100px;
+  object-fit: cover;
+  flex-shrink: 0;
+}
+@media (max-width: 575px) {
+  .product-card-h { flex-direction: column; }
+  .product-card-h img { width: 100%; height: 140px; }
+}
+
+/* Selector de talla (botones) */
+.talla-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+  margin-bottom: 0.75rem;
+}
+
+/* Input apellido marbete */
+.marbete-input {
+  text-transform: uppercase;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+}
+
+/* Badge de jineta por año */
+.jineta-badge {
+  display: inline-block;
+  background: #002D62;
+  color: #FFC72C;
+  font-size: 0.6rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  padding: 0.2em 0.5em;
+  margin-bottom: 0.5rem;
+}
+
+/* Formulario de pedido especial */
+.form-pedido-especial {
+  max-width: 720px;
+  margin: 0 auto;
+}
+.form-pedido-especial .form-label {
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #002D62;
+}
+.form-section-title {
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.15em;
+  color: #002D62;
+  border-bottom: 2px solid #FFC72C;
+  padding-bottom: 0.4rem;
+  margin-bottom: 1rem;
+}
+
+/* Filtros de búsqueda */
+.search-bar {
+  max-width: 380px;
+}
