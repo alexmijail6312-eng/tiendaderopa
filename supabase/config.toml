@@ -1,0 +1,26 @@
+project_id = "tiendaderopa"
+
+[api]
+enabled = true
+port = 54321
+schemas = ["public", "graphql_public"]
+extra_search_path = ["public", "extensions"]
+
+[db]
+port = 54322
+
+[studio]
+enabled = true
+port = 54323
+
+# Guest checkout y confirmación pública permitidos; la validación
+# la hacen las funciones con service_role.
+[functions.crear-pedido]
+verify_jwt = false
+
+[functions.confirmar-pedido]
+verify_jwt = false
+
+# La propia función valida usuario/contraseña y el bloqueo.
+[functions.login]
+verify_jwt = false

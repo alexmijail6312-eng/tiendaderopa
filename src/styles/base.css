@@ -1,0 +1,132 @@
+/* ============================================================
+   BASE.CSS — adaptado de shared/css/base.css
+   ============================================================ */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  line-height: 1.6;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+main { flex: 1; }
+
+img {
+  max-width: 100%;
+  height: auto;
+  display: block;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+ul, ol {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+/* Utilidades */
+.text-emi-azul { color: #002d62 !important; }
+.text-emi-oro { color: #ffc72c !important; }
+.bg-emi-azul { background-color: #002d62 !important; }
+.bg-emi-oro { background-color: #ffc72c !important; }
+.bg-emi-gris { background-color: #f5f5f5 !important; }
+
+.fw-black { font-weight: 900 !important; }
+.fw-extrabold { font-weight: 800 !important; }
+
+.ls-wide { letter-spacing: 0.15em; }
+.ls-wider { letter-spacing: 0.25em; }
+
+.border-oro { border: 2px solid #ffc72c !important; }
+.border-azul { border: 2px solid #002d62 !important; }
+
+/* Spinner */
+.emi-spinner {
+  width: 36px;
+  height: 36px;
+  border: 3px solid #dee2e6;
+  border-top-color: #002d62;
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+  margin: 2rem auto;
+}
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+/* Tallas */
+.size-btn {
+  display: inline-block;
+  min-width: 38px;
+  padding: 0.3rem 0.5rem;
+  border: 1.5px solid #002d62;
+  background: transparent;
+  color: #002d62;
+  font-size: 0.7rem;
+  font-weight: 700;
+  font-family: 'Montserrat', sans-serif;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: all 0.15s;
+  text-align: center;
+}
+.size-btn.active,
+.size-btn:hover {
+  background: #002d62;
+  color: #fff;
+}
+.size-btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+/* Toasts */
+#toast-container {
+  position: fixed;
+  bottom: 1.5rem;
+  right: 1.5rem;
+  z-index: 9999;
+}
+.emi-toast {
+  background: #002d62;
+  color: #fff;
+  padding: 0.75rem 1.25rem;
+  font-size: 0.8rem;
+  font-family: 'Montserrat', sans-serif;
+  font-weight: 600;
+  margin-top: 0.5rem;
+  animation: fadeInUp 0.3s ease, fadeOut 0.3s ease 2.5s forwards;
+  letter-spacing: 0.03em;
+}
+.emi-toast.success { border-left: 4px solid #ffc72c; }
+.emi-toast.error { border-left: 4px solid #dc3545; }
+
+@keyframes fadeInUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes fadeOut {
+  to { opacity: 0; }
+}
+
+@media (max-width: 768px) {
+  .section-title { font-size: 1.2rem; }
+  .product-price { font-size: 1rem; }
+}
