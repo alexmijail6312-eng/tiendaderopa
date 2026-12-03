@@ -28,18 +28,20 @@ function isPublicKey(value: string): boolean {
   }
 }
 
-export default defineConfig(({ mode, isPreview }) => {
-  if (!isPreview) {
-    const config = loadEnv(mode, '.', 'VITE_')
-    const issues: string[] = []
+export default defineConfig(({ command, mode, isPreview }) => {
+  const config = loadEnv(mode, '.', 'VITE_')
+  const url = config.VITE_SUPABASE_URL?.trim() ?? ''
+  const key = config.VITE_SUPABASE_ANON_KEY?.trim() ?? ''
+  const issues: string[] = []
 
-    if (!isProjectUrl(config.VITE_SUPABASE_URL?.trim() ?? '')) {
+  if (!isPreview) {
+    if (!isProjectUrl(url)) {
       issues.push('VITE_SUPABASE_URL debe ser la URL del proyecto Supabase.')
     }
-    if (!isPublicKey(config.VITE_SUPABASE_ANON_KEY?.trim() ?? '')) {
+    if (!isPublicKey(key)) {
       issues.push('VITE_SUPABASE_ANON_KEY debe ser la clave pública publishable o la clave anon.')
     }
-    if (issues.length > 0) {
+    if (command === 'build' && issues.length > 0) {
       throw new Error([
         'Falta configurar Supabase para Tienda EMI.',
         ...issues,
@@ -51,7 +53,32 @@ export default defineConfig(({ mode, isPreview }) => {
 
   return {
     base: '/tienda-emi/',
-    plugins: [react()],
-    server: { port: 5173 },
+    build: {
+      rollupOptions: { output: { manualChunks: { supabase: ['@supabase/supabase-js'] } } },
+    },
+    envPrefix: [],
+    define: {
+      'import.meta.env.VITE_SUPABASE_URL': JSON.stringify(issues.length ? '' : url),
+      'import.meta.env.VITE_SUPABASE_ANON_KEY': JSON.stringify(issues.length ? '' : key),
+    },
+    plugins: [react(), issues.length > 0 && {
+      name: 'tienda-configuracion-local',
+      apply: 'serve',
+      transformIndexHtml: {
+        order: 'pre',
+        handler: () => `<!doctype html>
+          <html lang="es"><head><meta charset="UTF-8">
+          <meta name="viewport" content="width=device-width, initial-scale=1">
+          <title>Configurar Tienda EMI</title></head>
+          <body><main><h1>Configura la conexión de Tienda EMI</h1>
+          <ul>${issues.map(issue => `<li>${issue}</li>`).join('')}</ul>
+          <p>Guarda el archivo de configuración pública de tu equipo como <code>.env.local</code>
+          junto a <code>package.json</code>. Si partes de <code>.env.example</code>,
+          reemplaza ambos ejemplos por los valores públicos del mismo proyecto.</p>
+          <p>Reinicia <code>npm run dev</code> y recarga esta página.</p>
+          </main></body></html>`,
+      },
+    }],
+    server: { host: '127.0.0.1', port: 5173 },
   }
 })

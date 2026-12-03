@@ -25,7 +25,7 @@ git clone --branch transformado-a-react https://github.com/alexmijail6312-eng/ti
 cd tiendaderopa
 ```
 
-Si ya clonaste el repositorio, cambia de rama con `git switch transformado-a-react`. Usa WSL o una unidad local para ejecutar npm. En Windows, evita ejecutar npm desde la ruta UNC de WSL.
+Si ya clonaste el repositorio, cambia de rama con `git switch transformado-a-react`. Usa Node.js 22 o superior. Puedes comprobar la versión con `node -v`. En Windows, ejecuta npm desde una unidad local o dentro de la terminal de WSL si el proyecto está en Linux.
 
 Copia `.env.example` a `.env.local` en la raíz del proyecto (`cp .env.example .env.local` en Bash o `Copy-Item .env.example .env.local` en PowerShell). Para conectarte al catálogo compartido, solicita al responsable de Tienda EMI estos dos valores **del mismo proyecto**:
 
@@ -41,7 +41,7 @@ npm ci
 npm run dev
 ```
 
-Abre [la tienda local](http://localhost:5173/tienda-emi/). Si cambias `.env.local`, reinicia Vite. Para usar el catálogo compartido basta con configurar las dos variables. Los comandos de Supabase local son solo para levantar una base independiente.
+Mantén abierta la terminal de Vite y abre la dirección que aparece junto a `Local` (por defecto [la tienda local](http://127.0.0.1:5173/tienda-emi/)). Cada compañero debe iniciar el servidor en su propio equipo. Si recibiste el archivo `.env.para-amigos`, guárdalo como `.env.local` junto a `package.json`, con ese nombre exacto. Reinicia Vite después de cambiarlo. El navegador mostrará los pasos de configuración si falta algún valor o si todavía se usan los ejemplos. Para usar el catálogo compartido basta con configurar las dos variables. Los comandos de Supabase local son solo para levantar una base independiente.
 
 ## Supabase local
 
