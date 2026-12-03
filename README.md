@@ -18,25 +18,30 @@ supabase/seed.sql       # 46 productos, categorías y pedidos demo
 
 ## Puesta en marcha
 
-> Recomendación: ejecutar los comandos desde el sistema WSL real (`cd ~/tiendaderopa`)
-> o desde una unidad local. Los scripts `npm` con directorio UNC fallan en `cmd.exe`.
+`main` contiene la aplicación PHP. Para instalar la versión React, clona la rama `transformado-a-react`:
 
 ```bash
-cp .env.example .env.local   # en Windows: copy .env.example .env.local
-npm install
-npm run typecheck
+git clone --branch transformado-a-react https://github.com/alexmijail6312-eng/tiendaderopa.git
+cd tiendaderopa
+```
+
+Si ya clonaste el repositorio, cambia de rama con `git switch transformado-a-react`. Usa WSL o una unidad local para ejecutar npm. En Windows, evita ejecutar npm desde la ruta UNC de WSL.
+
+Copia `.env.example` a `.env.local` en la raíz del proyecto (`cp .env.example .env.local` en Bash o `Copy-Item .env.example .env.local` en PowerShell). Para conectarte al catálogo compartido, solicita al responsable de Tienda EMI estos dos valores **del mismo proyecto**:
+
+| Variable | Valor |
+| --- | --- |
+| `VITE_SUPABASE_URL` | La URL del proyecto Supabase. |
+| `VITE_SUPABASE_ANON_KEY` | La clave pública `sb_publishable_…` o la clave `anon` del mismo proyecto. |
+
+`.env.local` está ignorado por Git y se configura en cada equipo. La plantilla trae valores de ejemplo. Las dos variables del frontend son públicas por diseño. La clave `service_role`, una clave `sb_secret_…` y las contraseñas deben mantenerse fuera del frontend.
+
+```bash
+npm ci
 npm run dev
 ```
 
-Edita `.env.local` con los valores reales:
-
-```env
-VITE_SUPABASE_URL=https://TU_PROYECTO.supabase.co
-VITE_SUPABASE_ANON_KEY=TU_ANON_KEY
-```
-
-`VITE_*` es público por diseño; la seguridad depende de RLS. La
-`SUPABASE_SERVICE_ROLE_KEY` solo se usa en Edge Functions.
+Abre [la tienda local](http://localhost:5173/tienda-emi/). Si cambias `.env.local`, reinicia Vite. Para usar el catálogo compartido basta con configurar las dos variables. Los comandos de Supabase local son solo para levantar una base independiente.
 
 ## Supabase local
 
