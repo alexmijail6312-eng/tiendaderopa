@@ -27,12 +27,12 @@ body {
 
 /* Botones institucionales */
 .btn {
-  border-radius: 0 !important;
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
-  font-size: 0.75rem;
+  border-radius: .35rem;
+  text-transform: none;
+  letter-spacing: .01em;
+  font-size: .86rem;
   font-weight: 700;
-  padding: 0.5rem 1.25rem;
+  padding: .68rem 1.2rem;
 }
 
 .btn-emi-azul {
@@ -80,7 +80,7 @@ body {
 /* Inputs */
 .form-control,
 .form-select {
-  border-radius: 0 !important;
+  border-radius: .35rem;
   font-family: var(--font-base);
   font-size: 0.875rem;
 }
@@ -92,10 +92,10 @@ body {
 
 /* Badges */
 .badge {
-  border-radius: 0 !important;
-  letter-spacing: 0.05em;
+  border-radius: .35rem;
+  letter-spacing: -.025em;
   font-size: 0.65rem;
-  text-transform: uppercase;
+  text-transform: none;
   font-weight: 700;
   padding: 0.35em 0.6em;
 }
@@ -113,8 +113,8 @@ body {
   font-size: 1.5rem;
   font-weight: 800;
   color: var(--emi-azul);
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
+  text-transform: none;
+  letter-spacing: -.025em;
   margin-bottom: 0.25rem;
 }
 .section-divider {
@@ -127,14 +127,14 @@ body {
 /* Cards de producto */
 .product-card {
   border: 1px solid #e5e7eb;
-  border-radius: 0 !important;
+  border-radius: .35rem;
   transition: box-shadow 0.2s;
 }
 .product-card:hover {
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
 }
 .product-card .card-img-top {
-  border-radius: 0 !important;
+  border-radius: 0;
   aspect-ratio: 1;
   object-fit: cover;
 }
@@ -149,7 +149,7 @@ body {
   background-color: var(--emi-azul);
   color: var(--emi-blanco);
   font-size: 0.7rem;
-  text-transform: uppercase;
+  text-transform: none;
   letter-spacing: 0.08em;
   border: none;
   padding: 0.75rem 1rem;
@@ -175,7 +175,7 @@ body {
   filter: invert(1);
 }
 .modal-content {
-  border-radius: 0 !important;
+  border-radius: .35rem;
   border: none;
 }
 

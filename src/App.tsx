@@ -1,22 +1,104 @@
-import { useEffect, useState, type FormEvent } from 'react'
-import { BrowserRouter, Link, Route, Routes } from 'react-router-dom'
+import { useEffect, useState, useSyncExternalStore, type FormEvent } from 'react'
+import { BrowserRouter, Link, NavLink, Route, Routes, useLocation } from 'react-router-dom'
 import { supabase } from './lib/supabase'
 import { routes } from './router/routes'
 import type { Database } from './types/database.types'
 import './styles/public.css'
-import { Cart, Confirmation, addCart } from './Cart'
+import { Cart, Confirmation, addCart, readCart } from './Cart'
 import { Admin, Login } from './Admin'
 import ProductImage from './ProductImage'
+import heroPhoto from '../shared/img/hero/accesorios-grados.jpg'
+import sportsPhoto from './assets/catalogo/camiseta-deportiva.jpg'
+import suitPhoto from './assets/catalogo/saco-emi.jpg'
+import patchPhoto from './assets/catalogo/apache-tropa.jpg'
 
 type Product = Database['public']['Tables']['productos']['Row']
 type Category = Database['public']['Tables']['categorias']['Row']
 type Kind = 'deportivo' | 'traje_medida' | 'multicam'
-const special = [ { path: routes.deportivo, title: 'Uniforme deportivo', kind: 'deportivo' }, { path: routes.trajeMedida, title: 'Traje a medida', kind: 'traje_medida' }, { path: routes.multicam, title: 'Multicam', kind: 'multicam' } ] as const
-function Layout({ children }: { children: React.ReactNode }) {
-  return <><header className="public-header"><div className="container py-3 d-flex flex-wrap align-items-center justify-content-between gap-3"><Link to={routes.home} className="brand">TIENDA <span>EMI</span></Link><nav aria-label="Navegación principal" className="d-flex flex-wrap gap-3"><Link to={routes.catalogo}>Catálogo</Link><Link to={routes.carrito}>Carrito</Link><Link to={routes.login}>Administración</Link>{special.map(x => <Link key={x.path} to={x.path}>{x.title}</Link>)}</nav></div></header>{children}<footer className="public-footer"><div className="container">Tienda Institucional EMI</div></footer></>
+const special = [
+  { path: routes.deportivo, title: 'Uniforme deportivo', kind: 'deportivo', photo: sportsPhoto },
+  { path: routes.trajeMedida, title: 'Traje a medida', kind: 'traje_medida', photo: suitPhoto },
+  { path: routes.multicam, title: 'Multicam', kind: 'multicam', photo: patchPhoto },
+] as const
+
+function subscribeCart(notify: () => void) {
+  window.addEventListener('cart-change', notify)
+  window.addEventListener('storage', notify)
+  return () => {
+    window.removeEventListener('cart-change', notify)
+    window.removeEventListener('storage', notify)
+  }
 }
-function Banner({ title, subtitle }: { title: string; subtitle: string }) { return <div className="public-banner"><div className="container"><p className="mb-1 text-emi-oro fw-bold">TIENDA INSTITUCIONAL EMI</p><h1>{title}</h1><p className="mb-0">{subtitle}</p></div></div> }
-function Home() { return <><Banner title="Bienvenido a la Tienda EMI" subtitle="Uniformes, distintivos y artículos institucionales." /><main className="container py-5"><h2 className="section-title">Nuestros productos</h2><div className="section-divider"/><div className="row g-4"><div className="col-md-6"><div className="feature p-4 h-100"><h3>Catálogo institucional</h3><p>Conoce nuestros uniformes, insignias, accesorios e insumos.</p><Link className="btn btn-emi-azul" to={routes.catalogo}>Ver catálogo</Link></div></div>{special.map(x => <div className="col-md-6" key={x.path}><div className="feature p-4 h-100"><h3>{x.title}</h3><p>Completa el formulario para solicitar tu pedido.</p><Link className="btn btn-emi-outline" to={x.path}>Solicitar</Link></div></div>)}</div></main></> }
+
+function cartQuantity() {
+  return readCart().reduce((quantity, item) => quantity + item.cantidad, 0)
+}
+
+function Layout({ children }: { children: React.ReactNode }) {
+  const quantity = useSyncExternalStore(subscribeCart, cartQuantity)
+  return <>
+    <header className="public-header">
+      <div className="container store-nav">
+        <Link to={routes.home} className="brand" aria-label="Tienda EMI, inicio">
+          <strong>EMI</strong><span>Tienda<br/>institucional</span>
+        </Link>
+        <nav className="store-sections" aria-label="Navegación principal">
+          <NavLink to={routes.home} end>Inicio</NavLink>
+          <NavLink to={routes.catalogo}>Catálogo</NavLink>
+          <Link to="/#pedidos-especiales">Pedidos especiales</Link>
+        </nav>
+        <nav className="store-actions" aria-label="Carrito y administración">
+          <NavLink to={routes.login} aria-label="Administración" title="Administración"><i className="bi bi-person" aria-hidden="true"/></NavLink>
+          <NavLink to={routes.carrito} className="cart-link" aria-label={`Carrito, ${quantity} ${quantity === 1 ? 'unidad' : 'unidades'}`}>
+            <i className="bi bi-bag" aria-hidden="true"/> Carrito
+            {quantity > 0 && <span className="cart-quantity" key={quantity} aria-hidden="true">{quantity}</span>}
+          </NavLink>
+        </nav>
+      </div>
+    </header>
+    {children}
+    <footer className="public-footer"><div className="container">
+      <strong>Tienda EMI</strong><span>Escuela Militar de Ingeniería · Bolivia</span>
+    </div></footer>
+  </>
+}
+
+function Banner({ title, subtitle }: { title: string; subtitle: string }) {
+  return <div className="public-banner"><div className="container">
+    <h1>{title}</h1><p>{subtitle}</p>
+  </div></div>
+}
+
+function Home() {
+  const { hash, key } = useLocation()
+  useEffect(() => {
+    if (hash === '#pedidos-especiales') document.getElementById('pedidos-especiales')?.scrollIntoView()
+  }, [hash, key])
+
+  return <main className="store-home">
+    <section className="store-hero" aria-labelledby="home-title">
+      <div className="hero-photo"><img src={heroPhoto} alt="Bandera boliviana bordada en la manga de un uniforme" /></div>
+      <div className="container hero-inner">
+        <div className="hero-copy">
+          <p className="hero-school">Escuela Militar de Ingeniería</p>
+          <h1 id="home-title">Tienda <em>institucional</em></h1>
+          <p className="hero-description">Uniformes, distintivos y accesorios de la EMI de Bolivia.</p>
+          <Link className="btn btn-emi-oro hero-cta" to={routes.catalogo}>Ver catálogo <i className="bi bi-arrow-right" aria-hidden="true"/></Link>
+        </div>
+      </div>
+    </section>
+    <section className="container special-section" id="pedidos-especiales" aria-labelledby="special-title">
+      <h2 id="special-title">Pedidos especiales</h2>
+      <div className="special-grid">{special.map(item =>
+        <Link key={item.kind} className={`special-card special-${item.kind}`} to={item.path}>
+          <div className="special-image"><img src={item.photo} alt=""/></div>
+          <div className="special-caption"><h3>{item.title}</h3><span>Solicitar <i className="bi bi-arrow-up-right" aria-hidden="true"/></span></div>
+        </Link>
+      )}</div>
+    </section>
+  </main>
+}
+
 function Catalog() {
  const [products,setProducts] = useState<Product[]>([]); const [categories,setCategories] = useState<Category[]>([]); const [status,setStatus] = useState('loading'); const [filter,setFilter] = useState('')
  const [attempt, setAttempt] = useState(0)
@@ -46,7 +128,20 @@ function Catalog() {
    void load()
    return () => request.abort()
  }, [attempt])
- return <><Banner title="Catálogo institucional" subtitle="Uniformes, distintivos y accesorios de la Escuela Militar de Ingeniería de Bolivia."/><main className="container py-5"><label htmlFor="category" className="form-label fw-bold">Categoría</label><select id="category" className="form-select catalog-filter mb-4" value={filter} onChange={e=>setFilter(e.target.value)}><option value="">Todas las categorías</option>{categories.map(c=><option key={c.id} value={c.id}>{c.nombre}</option>)}</select>{status==='loading' && <p role="status">Cargando productos…</p>}{status==='error' && <div role="alert"><p>{loadError}</p><button type="button" className="btn btn-emi-outline" onClick={() => setAttempt(n => n + 1)}>Reintentar</button></div>}{status==='ready' && products.length===0 && <p>No hay productos disponibles.</p>}{status==='ready' && categories.filter(c=>!filter || String(c.id)===filter).map(c=>{const items=products.filter(p=>p.categoria_id===c.id); return <section key={c.id} className="mb-5"><h2 className="section-title">{c.nombre}</h2><div className="section-divider"/>{items.length===0 ? <p>No hay productos en esta categoría.</p> : <div className="row g-4">{items.map(p=><div key={p.id} className="col-sm-6 col-lg-3"><article className="card product-card h-100"><ProductImage key={p.imagen_path} path={p.imagen_path}/><div className="card-body"><h3 className="h6 fw-bold">{p.nombre}</h3>{p.descripcion && <p className="small text-muted">{p.descripcion}</p>}<p className="product-price mb-1">Bs. {Number(p.precio).toFixed(2)}</p><span className="small">{p.stock_actual > 0 ? 'Disponible' : 'Agotado'}</span><AddProduct product={p}/></div></article></div>)}</div>}</section>})}</main></>
+ const visibleCount = filter ? products.filter(product => String(product.categoria_id) === filter).length : products.length
+ return <><Banner title="Catálogo institucional" subtitle="Uniformes, distintivos y accesorios de la Escuela Militar de Ingeniería de Bolivia."/>
+ <main className="container py-5 catalog-page">
+   <div className="catalog-toolbar">
+     <div className="catalog-picker">
+       <label htmlFor="category" className="form-label"><i className="bi bi-sliders" aria-hidden="true"/> Categoría</label>
+       <select id="category" className="form-select" value={filter} onChange={e=>setFilter(e.target.value)}>
+         <option value="">Todas las categorías</option>
+         {categories.map(c=><option key={c.id} value={c.id}>{c.nombre}</option>)}
+       </select>
+     </div>
+     {status === 'ready' && <span className="catalog-count" role="status">{visibleCount} {visibleCount === 1 ? 'producto' : 'productos'}</span>}
+   </div>
+ {status==='loading' && <p role="status">Cargando productos…</p>}{status==='error' && <div role="alert"><p>{loadError}</p><button type="button" className="btn btn-emi-outline" onClick={() => setAttempt(n => n + 1)}>Reintentar</button></div>}{status==='ready' && products.length===0 && <p>No hay productos disponibles.</p>}{status==='ready' && categories.filter(c=>!filter || String(c.id)===filter).map(c=>{const items=products.filter(p=>p.categoria_id===c.id); return <section key={c.id} className="mb-5"><h2 className="section-title">{c.nombre}</h2><div className="section-divider"/>{items.length===0 ? <p>No hay productos en esta categoría.</p> : <div className="row g-4">{items.map(p=><div key={p.id} className="col-sm-6 col-lg-3"><article className="card product-card h-100"><ProductImage key={p.imagen_path} path={p.imagen_path}/><div className="card-body"><h3 className="h6 fw-bold">{p.nombre}</h3>{p.descripcion && <p className="small text-muted">{p.descripcion}</p>}<p className="product-price mb-1">Bs. {Number(p.precio).toFixed(2)}</p><span className={p.stock_actual > 0 ? "stock-label in-stock" : "stock-label"}>{p.stock_actual > 0 ? 'Disponible' : 'Agotado'}</span><AddProduct product={p}/></div></article></div>)}</div>}</section>})}</main></>
 }
 function AddProduct({product}:{product:Product}) { const [talla,setTalla]=useState(''); const [texto,setTexto]=useState(''); const [message,setMessage]=useState(''); return <div className="mt-3">{product.talla && <p>Talla: {product.talla}</p>}{!product.talla && <><label className="form-label" htmlFor={`talla-${product.id}`}>Talla (opcional)</label><input id={`talla-${product.id}`} className="form-control mb-2" maxLength={10} value={talla} onChange={e=>setTalla(e.target.value)}/></>}{product.requiere_texto && <><label className="form-label" htmlFor={`texto-${product.id}`}>Texto personalizado</label><input id={`texto-${product.id}`} className="form-control mb-2" maxLength={50} value={texto} onChange={e=>setTexto(e.target.value)}/></>}<button className="btn btn-emi-azul" disabled={product.stock_actual<=0} onClick={()=>{if(product.requiere_texto && texto.trim().length<2){setMessage('Ingresa el texto personalizado.');return} addCart({id:product.id,nombre:product.nombre,precio:Number(product.precio),cantidad:1,talla:product.talla ?? talla.trim(),texto_personalizado:texto.trim()}); setMessage('Agregado al carrito.')}}>Agregar</button><p role="status">{message}</p></div> }
 const sizes=['XS','S','M','L','XL','XXL']
