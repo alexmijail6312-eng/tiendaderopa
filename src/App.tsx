@@ -2,6 +2,7 @@ import { useEffect, useState, useSyncExternalStore, type FormEvent } from 'react
 import { BrowserRouter, Link, NavLink, Route, Routes, useLocation } from 'react-router-dom'
 import { supabase } from './lib/supabase'
 import { routes } from './router/routes'
+import { clothingSizes, productSize } from './lib/productSizes'
 import type { Database } from './types/database.types'
 import './styles/public.css'
 import { Cart, Confirmation, addCart, readCart } from './Cart'
@@ -141,10 +142,57 @@ function Catalog() {
      </div>
      {status === 'ready' && <span className="catalog-count" role="status">{visibleCount} {visibleCount === 1 ? 'producto' : 'productos'}</span>}
    </div>
- {status==='loading' && <p role="status">Cargando productos…</p>}{status==='error' && <div role="alert"><p>{loadError}</p><button type="button" className="btn btn-emi-outline" onClick={() => setAttempt(n => n + 1)}>Reintentar</button></div>}{status==='ready' && products.length===0 && <p>No hay productos disponibles.</p>}{status==='ready' && categories.filter(c=>!filter || String(c.id)===filter).map(c=>{const items=products.filter(p=>p.categoria_id===c.id); return <section key={c.id} className="mb-5"><h2 className="section-title">{c.nombre}</h2><div className="section-divider"/>{items.length===0 ? <p>No hay productos en esta categoría.</p> : <div className="row g-4">{items.map(p=><div key={p.id} className="col-sm-6 col-lg-3"><article className="card product-card h-100"><ProductImage key={p.imagen_path} path={p.imagen_path}/><div className="card-body"><h3 className="h6 fw-bold">{p.nombre}</h3>{p.descripcion && <p className="small text-muted">{p.descripcion}</p>}<p className="product-price mb-1">Bs. {Number(p.precio).toFixed(2)}</p><span className={p.stock_actual > 0 ? "stock-label in-stock" : "stock-label"}>{p.stock_actual > 0 ? 'Disponible' : 'Agotado'}</span><AddProduct product={p}/></div></article></div>)}</div>}</section>})}</main></>
+ {status==='loading' && <p role="status">Cargando productos…</p>}{status==='error' && <div role="alert"><p>{loadError}</p><button type="button" className="btn btn-emi-outline" onClick={() => setAttempt(n => n + 1)}>Reintentar</button></div>}{status==='ready' && products.length===0 && <p>No hay productos disponibles.</p>}{status==='ready' && categories.filter(c=>!filter || String(c.id)===filter).map(c=>{const items=products.filter(p=>p.categoria_id===c.id); return <section key={c.id} className="mb-5"><h2 className="section-title">{c.nombre}</h2><div className="section-divider"/>{items.length===0 ? <p>No hay productos en esta categoría.</p> : <div className="row g-4">{items.map(p=><div key={p.id} className="col-sm-6 col-lg-3"><article className="card product-card h-100"><ProductImage key={p.imagen_path} path={p.imagen_path}/><div className="card-body"><h3 className="h6 fw-bold">{p.nombre}</h3>{p.descripcion && <p className="small text-muted">{p.descripcion}</p>}<p className="product-price mb-1">Bs. {Number(p.precio).toFixed(2)}</p><span className={p.stock_actual > 0 ? "stock-label in-stock" : "stock-label"}>{p.stock_actual > 0 ? 'Disponible' : 'Agotado'}</span><AddProduct product={p} isUniform={c.nombre === "Uniformes Completos"}/></div></article></div>)}</div>}</section>})}</main></>
 }
-function AddProduct({product}:{product:Product}) { const [talla,setTalla]=useState(''); const [texto,setTexto]=useState(''); const [message,setMessage]=useState(''); return <div className="mt-3">{product.talla && <p>Talla: {product.talla}</p>}{!product.talla && <><label className="form-label" htmlFor={`talla-${product.id}`}>Talla (opcional)</label><input id={`talla-${product.id}`} className="form-control mb-2" maxLength={10} value={talla} onChange={e=>setTalla(e.target.value)}/></>}{product.requiere_texto && <><label className="form-label" htmlFor={`texto-${product.id}`}>Texto personalizado</label><input id={`texto-${product.id}`} className="form-control mb-2" maxLength={50} value={texto} onChange={e=>setTexto(e.target.value)}/></>}<button className="btn btn-emi-azul" disabled={product.stock_actual<=0} onClick={()=>{if(product.requiere_texto && texto.trim().length<2){setMessage('Ingresa el texto personalizado.');return} addCart({id:product.id,nombre:product.nombre,precio:Number(product.precio),cantidad:1,talla:product.talla ?? talla.trim(),texto_personalizado:texto.trim()}); setMessage('Agregado al carrito.')}}>Agregar</button><p role="status">{message}</p></div> }
-const sizes=['XS','S','M','L','XL','XXL']
+function AddProduct({ product, isUniform }: { product: Product; isUniform: boolean }) {
+  const [size, setSize] = useState('')
+  const [text, setText] = useState('')
+  const [message, setMessage] = useState('')
+  const { fixed, options } = productSize(product, isUniform)
+
+  function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    if (product.stock_actual <= 0) return
+    if (options.length && !options.includes(size)) {
+      setMessage('Selecciona una talla.')
+      return
+    }
+    if (product.requiere_texto && text.trim().length < 2) {
+      setMessage('Ingresa al menos dos caracteres para personalizar el producto.')
+      return
+    }
+    addCart({
+      id: product.id,
+      nombre: product.nombre,
+      precio: Number(product.precio),
+      cantidad: 1,
+      talla: fixed || size,
+      texto_personalizado: text.trim(),
+    })
+    setMessage('Agregado al carrito.')
+  }
+
+  return <form className="mt-3" onSubmit={submit}>
+    {fixed && <p className="mb-2">Talla: {fixed}</p>}
+    {options.length > 0 && <>
+      <label className="form-label" htmlFor={`talla-${product.id}`}>Talla</label>
+      <select id={`talla-${product.id}`} className="form-select mb-2" required value={size}
+        onChange={event => { setSize(event.target.value); setMessage('') }}>
+        <option value="">Selecciona una talla</option>
+        {options.map(option => <option key={option}>{option}</option>)}
+      </select>
+    </>}
+    {product.requiere_texto && <>
+      <label className="form-label" htmlFor={`texto-${product.id}`}>Texto personalizado</label>
+      <input id={`texto-${product.id}`} className="form-control mb-2" maxLength={50} required value={text}
+        onChange={event => { setText(event.target.value); setMessage('') }}/>
+    </>}
+    <button className="btn btn-emi-azul" disabled={product.stock_actual <= 0}>Agregar</button>
+    <p role="status">{message}</p>
+  </form>
+}
+
+const sizes = clothingSizes
 type Field = { name:string; label:string; options?:string[]; required?:boolean; type?:string; maxLength?:number }
 const common:Field[]=[{name:'nombre',label:'Nombre completo',required:true,maxLength:120},{name:'ci',label:'N° CI',required:true,maxLength:30}]
 const fields:Record<Kind,Field[]> = {

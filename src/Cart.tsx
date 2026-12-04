@@ -3,6 +3,7 @@ import { useEffect, useState, type FormEvent } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { supabase } from './lib/supabase'
 import { routes } from './router/routes'
+import { productSize } from './lib/productSizes'
 
 export type CartItem = { id:number; nombre:string; precio:number; cantidad:number; talla:string; texto_personalizado:string }
 const key = 'tienda-emi-cart-v1'
@@ -10,7 +11,36 @@ export function readCart(): CartItem[] { try { const data: unknown=JSON.parse(lo
 function saveCart(items: CartItem[]) { localStorage.setItem(key,JSON.stringify(items)); window.dispatchEvent(new Event('cart-change')) }
 export function addCart(item:CartItem) { const items=readCart(); const found=items.find(x=>x.id===item.id && x.talla===item.talla && x.texto_personalizado===item.texto_personalizado); if(found) found.cantidad=Math.min(99,found.cantidad+1); else items.push(item); saveCart(items) }
 export function Cart() { const [items,setItems]=useState(readCart); const [busy,setBusy]=useState(false); const [error,setError]=useState(''); const navigate=useNavigate(); function change(next:CartItem[]) { setItems(next); saveCart(next) }
- async function submit(e:FormEvent<HTMLFormElement>) { e.preventDefault(); if(!items.length||busy)return; const data=new FormData(e.currentTarget); setBusy(true); setError(''); try { const {data:result,error:err}=await supabase.functions.invoke('crear-pedido',{body:{carrito:items.map(({id,cantidad,talla,texto_personalizado})=>({id,cantidad,talla,texto_personalizado})), nombre_cliente:String(data.get('nombre')??'').trim(), metodo_pago:data.get('pago')}}); if (err instanceof FunctionsHttpError) {
+ async function submit(event: FormEvent<HTMLFormElement>) {
+   event.preventDefault()
+   if (!items.length || busy) return
+   const form = new FormData(event.currentTarget)
+   setBusy(true)
+   setError('')
+   try {
+     const [products, categories] = await Promise.all([
+       supabase.from('productos').select('id,talla,subcategoria,categoria_id').eq('activo', true).in('id', items.map(item => item.id)),
+       supabase.from('categorias').select('id').eq('nombre', 'Uniformes Completos'),
+     ])
+     if (products.error || categories.error) {
+       throw new Error('No se pudieron comprobar las tallas. Intenta nuevamente.')
+     }
+     const uniformCategories = new Set(categories.data.map(category => category.id))
+     const productsById = new Map(products.data.map(product => [product.id, product]))
+     const carrito = items.map(({ id, nombre, cantidad, talla, texto_personalizado }) => {
+       const product = productsById.get(id)
+       if (!product) throw new Error(`${nombre} ya no está disponible. Quítalo del carrito para continuar.`)
+       const { fixed, options } = productSize(product, uniformCategories.has(product.categoria_id))
+       const selected = talla.trim().toUpperCase()
+       if (options.length && !options.includes(selected)) {
+         throw new Error(`Quita ${nombre} del carrito y vuelve a agregarlo desde el catálogo con una talla válida.`)
+       }
+       return { id, cantidad, talla: fixed || (options.length ? selected : ''), texto_personalizado }
+     })
+     const { data: result, error: err } = await supabase.functions.invoke('crear-pedido', {
+       body: { carrito, nombre_cliente: String(form.get('nombre') ?? '').trim(), metodo_pago: form.get('pago') },
+     })
+    if (err instanceof FunctionsHttpError) {
      const response = await err.context.json().catch(() => null)
      throw new Error(typeof response?.mensaje === 'string' ? response.mensaje : 'No se pudo procesar el pedido.')
    }
