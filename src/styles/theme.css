@@ -1,0 +1,185 @@
+/* ============================================================
+   TEMA INSTITUCIONAL EMI — adaptado de shared/css/theme.css
+   ============================================================ */
+
+:root {
+  --emi-azul: #002d62;
+  --emi-azul-claro: #0a4a9e;
+  --emi-oro: #ffc72c;
+  --emi-blanco: #ffffff;
+  --emi-gris: #6c757d;
+  --emi-gris-claro: #f5f5f5;
+  --emi-rojo: #dc3545;
+
+  --bs-primary: #002d62;
+  --bs-primary-rgb: 0, 45, 98;
+  --bs-font-sans-serif: 'Montserrat', sans-serif;
+  --font-base: 'Montserrat', sans-serif;
+  --section-padding: 4rem 0;
+}
+
+body {
+  font-family: var(--font-base);
+  font-size: 0.875rem;
+  color: #1a1a1a;
+  background-color: var(--emi-blanco);
+}
+
+/* Botones institucionales */
+.btn {
+  border-radius: .35rem;
+  text-transform: none;
+  letter-spacing: .01em;
+  font-size: .86rem;
+  font-weight: 700;
+  padding: .68rem 1.2rem;
+}
+
+.btn-emi-azul {
+  background-color: var(--emi-azul);
+  color: var(--emi-blanco);
+  border: 2px solid var(--emi-azul);
+}
+.btn-emi-azul:hover {
+  background-color: var(--emi-azul-claro);
+  border-color: var(--emi-azul-claro);
+  color: var(--emi-blanco);
+}
+
+.btn-emi-oro {
+  background-color: var(--emi-oro);
+  color: var(--emi-azul);
+  border: 2px solid var(--emi-oro);
+}
+.btn-emi-oro:hover {
+  background-color: #e6b325;
+  border-color: #e6b325;
+  color: var(--emi-azul);
+}
+
+.btn-emi-outline {
+  background-color: transparent;
+  color: var(--emi-azul);
+  border: 2px solid var(--emi-azul);
+}
+.btn-emi-outline:hover {
+  background-color: var(--emi-azul);
+  color: var(--emi-blanco);
+}
+
+.btn-emi-outline-blanco {
+  background-color: transparent;
+  color: var(--emi-blanco);
+  border: 2px solid var(--emi-blanco);
+}
+.btn-emi-outline-blanco:hover {
+  background-color: var(--emi-blanco);
+  color: var(--emi-azul);
+}
+
+/* Inputs */
+.form-control,
+.form-select {
+  border-radius: .35rem;
+  font-family: var(--font-base);
+  font-size: 0.875rem;
+}
+.form-control:focus,
+.form-select:focus {
+  border-color: var(--emi-azul);
+  box-shadow: 0 0 0 0.2rem rgba(0, 45, 98, 0.15);
+}
+
+/* Badges */
+.badge {
+  border-radius: .35rem;
+  letter-spacing: -.025em;
+  font-size: 0.65rem;
+  text-transform: none;
+  font-weight: 700;
+  padding: 0.35em 0.6em;
+}
+.badge-cat-uniforme { background-color: #002d62; color: #fff; }
+.badge-cat-insignia { background-color: #8b5cf6; color: #fff; }
+.badge-cat-accesorio { background-color: #0891b2; color: #fff; }
+.badge-cat-insumo { background-color: #16a34a; color: #fff; }
+
+.badge-stock-alto { background-color: #16a34a; color: #fff; }
+.badge-stock-poco { background-color: #d97706; color: #fff; }
+.badge-stock-agotado { background-color: #dc2626; color: #fff; }
+
+/* Títulos */
+.section-title {
+  font-size: 1.5rem;
+  font-weight: 800;
+  color: var(--emi-azul);
+  text-transform: none;
+  letter-spacing: -.025em;
+  margin-bottom: 0.25rem;
+}
+.section-divider {
+  width: 60px;
+  height: 3px;
+  background-color: var(--emi-oro);
+  margin-bottom: 2rem;
+}
+
+/* Cards de producto */
+.product-card {
+  border: 1px solid #e5e7eb;
+  border-radius: .35rem;
+  transition: box-shadow 0.2s;
+}
+.product-card:hover {
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+.product-card .card-img-top {
+  border-radius: 0;
+  aspect-ratio: 1;
+  object-fit: cover;
+}
+.product-price {
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--emi-azul);
+}
+
+/* Tablas */
+.table-emi thead th {
+  background-color: var(--emi-azul);
+  color: var(--emi-blanco);
+  font-size: 0.7rem;
+  text-transform: none;
+  letter-spacing: 0.08em;
+  border: none;
+  padding: 0.75rem 1rem;
+}
+.table-emi tbody tr:hover {
+  background-color: rgba(0, 45, 98, 0.04);
+}
+.table-emi tbody td {
+  font-size: 0.825rem;
+  vertical-align: middle;
+  padding: 0.625rem 1rem;
+}
+.table-emi .fila-agotado {
+  background-color: #fef2f2;
+}
+
+/* Modales */
+.modal-header-emi {
+  background-color: var(--emi-azul);
+  color: var(--emi-blanco);
+}
+.modal-header-emi .btn-close {
+  filter: invert(1);
+}
+.modal-content {
+  border-radius: .35rem;
+  border: none;
+}
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: #f1f1f1; }
+::-webkit-scrollbar-thumb { background: var(--emi-azul); }
